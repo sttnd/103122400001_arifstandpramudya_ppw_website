@@ -4,18 +4,24 @@ import type { Mock } from 'vitest';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { ProductsController } from './products.controller.js';
 import { ProductsService } from './products.service.js';
+import { GeminiProductService } from './gemini-product.service.js';
 
 describe('ProductsController', () => {
   let controller: ProductsController;
   let service: { findAll: Mock; remove: Mock };
+  let geminiProductService: { generate: Mock };
 
   beforeEach(async () => {
     // Service palsu: controller hanya meneruskan ke service
     service = { findAll: vi.fn(), remove: vi.fn() };
+    geminiProductService = { generate: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ProductsController],
-      providers: [{ provide: ProductsService, useValue: service }],
+      providers: [
+        { provide: ProductsService, useValue: service },
+        { provide: GeminiProductService, useValue: geminiProductService },
+      ],
     }).compile();
 
     controller = module.get<ProductsController>(ProductsController);
@@ -34,6 +40,15 @@ describe('ProductsController', () => {
       search: 'teh',
       lowStock: true,
     });
+  });
+
+  it('generate meneruskan instruksi ke Gemini service', async () => {
+    const dto = { prompt: 'Teh melati', categoryName: 'Minuman' };
+    geminiProductService.generate.mockResolvedValue({ name: 'Teh Melati' });
+
+    await controller.generate(dto);
+
+    expect(geminiProductService.generate).toHaveBeenCalledWith(dto);
   });
 
   it('remove meneruskan id ke service', async () => {

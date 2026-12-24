@@ -1,4 +1,9 @@
-import type { Category, Product, ProductInput } from "./types";
+import type {
+  Category,
+  GeneratedProductDraft,
+  Product,
+  ProductInput,
+} from "./types";
 import { clearSession, getToken, UNAUTHORIZED_EVENT } from "./auth";
 
 const BASE_URL = "http://localhost:3001";
@@ -86,6 +91,11 @@ export const api = {
     request<Product>("/products", {
       method: "POST",
       body: JSON.stringify(data),
+    }),
+  generateProduct: (prompt: string, categoryName: string) =>
+    request<GeneratedProductDraft>("/products/generate", {
+      method: "POST",
+      body: JSON.stringify({ prompt, categoryName }),
     }),
   updateProduct: (id: string, data: ProductInput) =>
     request<Product>(`/products/${id}`, {

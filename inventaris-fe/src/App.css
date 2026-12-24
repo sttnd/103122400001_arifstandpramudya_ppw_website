@@ -39,6 +39,7 @@ h2 {
 }
 input,
 select,
+textarea,
 button {
   font: inherit;
   padding: 8px 10px;
@@ -50,6 +51,10 @@ button {
   background: #2563eb;
   color: #fff;
   border-color: #2563eb;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 button.secondary {
   background: transparent;
@@ -125,6 +130,29 @@ td {
   background: transparent;
   color: inherit;
   border: none;
+}
+.ai-generator {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.ai-generator label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+.ai-generator textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+.muted {
+  color: #888;
+  font-size: 0.85rem;
+}
+.success {
+  margin: 0;
+  color: #15803d;
+  font-size: 0.9rem;
 }
 @media (max-width: 640px) {
   .grid {

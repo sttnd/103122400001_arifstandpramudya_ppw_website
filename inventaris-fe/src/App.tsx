@@ -51,6 +51,9 @@ function Inventory({
   const [form, setForm] = useState<ProductInput>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [newCategory, setNewCategory] = useState("");
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [aiSuccess, setAiSuccess] = useState("");
   const [error, setError] = useState("");
 
   async function loadCategories() {
@@ -98,6 +101,8 @@ function Inventory({
 
       setForm(emptyForm);
       setEditingId(null);
+      setAiPrompt("");
+      setAiSuccess("");
 
       await Promise.all([loadProducts(), loadCategories()]);
     } catch (err) {
@@ -127,6 +132,36 @@ function Inventory({
   function cancelEdit() {
     setEditingId(null);
     setForm(emptyForm);
+    setAiPrompt("");
+    setAiSuccess("");
+  }
+
+  async function handleGenerateProduct() {
+    const category = categories.find((item) => item.id === form.categoryId);
+    if (!category) {
+      setError("Pilih kategori sebelum membuat draft dengan AI.");
+      return;
+    }
+
+    setError("");
+    setAiSuccess("");
+    setIsGenerating(true);
+
+    try {
+      const draft = await api.generateProduct(aiPrompt.trim(), category.name);
+      setForm((current) => ({
+        ...current,
+        name: draft.name,
+        sku: draft.sku,
+        description: draft.description,
+        price: draft.price,
+      }));
+      setAiSuccess("Draft dibuat. Periksa kembali sebelum menambahkan produk.");
+    } catch (err) {
+      setError(toMessage(err));
+    } finally {
+      setIsGenerating(false);
+    }
   }
 
   async function handleDeleteProduct(p: Product) {
@@ -259,6 +294,43 @@ function Inventory({
         <h2>
           {editingId ? "Edit Produk" : "Tambah Produk"}
         </h2>
+
+        {!editingId && (
+          <div className="ai-generator">
+            <label>
+              Buat draft dengan AI Gemini
+              <textarea
+                maxLength={500}
+                placeholder="Contoh: kopi arabika kemasan 250 gram dengan cita rasa cokelat"
+                value={aiPrompt}
+                onChange={(e) => {
+                  setAiPrompt(e.target.value);
+                  setAiSuccess("");
+                }}
+              />
+            </label>
+            <div className="row">
+              <button
+                type="button"
+                className="secondary"
+                disabled={
+                  isGenerating || aiPrompt.trim().length < 3 || !form.categoryId
+                }
+                onClick={handleGenerateProduct}
+              >
+                {isGenerating ? "Membuat draft..." : "Generate dengan Gemini"}
+              </button>
+              {!form.categoryId && (
+                <span className="muted">Pilih kategori pada formulir terlebih dahulu.</span>
+              )}
+            </div>
+            {aiSuccess && (
+              <p className="success" role="status">
+                {aiSuccess}
+              </p>
+            )}
+          </div>
+        )}
 
         <form
           className="grid"

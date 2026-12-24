@@ -13,18 +13,28 @@ import {
 } from '@nestjs/common';
 import { ProductsService } from './products.service.js';
 import { CreateProductDto } from './dto/create-product.dto.js';
+import { GenerateProductDto } from './dto/generate-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
 import { QueryProductDto } from './dto/query-product.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { GeminiProductService } from './gemini-product.service.js';
 
 @UseGuards(JwtAuthGuard)
 @Controller('products')
 export class ProductsController {
-  constructor(private readonly productsService: ProductsService) {}
+  constructor(
+    private readonly productsService: ProductsService,
+    private readonly geminiProductService: GeminiProductService,
+  ) {}
 
   @Get()
   findAll(@Query() query: QueryProductDto) {
     return this.productsService.findAll(query);
+  }
+
+  @Post('generate')
+  generate(@Body() dto: GenerateProductDto) {
+    return this.geminiProductService.generate(dto);
   }
 
   @Get(':id')
