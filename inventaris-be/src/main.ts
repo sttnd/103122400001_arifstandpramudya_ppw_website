@@ -1,19 +1,19 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { createRequire } from 'node:module';
+import helmet from 'helmet';
 import type { RequestHandler } from 'express';
 import type { HelmetOptions } from 'helmet';
 import { AppModule } from './app.module.js';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 
-const helmet = createRequire(import.meta.url)('helmet') as (
-  options?: Readonly<HelmetOptions>,
-) => RequestHandler;
+type HelmetFactory = (options?: Readonly<HelmetOptions>) => RequestHandler;
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  app.use(helmet());
+  // Vercel resolves Helmet's CommonJS declaration as a module namespace.
+  const helmetFactory = helmet as unknown as HelmetFactory;
+  app.use(helmetFactory());
   const configuredOrigins = process.env.FRONTEND_URL?.split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
